@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Users</h3>
+<div class="row g-3">
+ <div class="col-lg-4"><form method="post" class="card p-4">{% csrf_token %}
+  <h6>Add user</h6>{{ form.as_div }}
+  <button class="btn btn-primary mt-3">Create user</button>
+ </form></div>
+ <div class="col-lg-8"><div class="card p-2 table-responsive"><table class="table table-hover align-middle mb-0">
+  <tr><th>Username</th><th>Role</th><th>Status</th></tr>
+  {% for u in users %}<tr><td><i class="bi bi-person-circle me-2"></i>{{ u.username }}</td>
+   <td><span class="badge rounded-pill" style="background:var(--soft);color:var(--accent)">{{ u.get_role_display }}</span></td>
+   <td>{{ u.is_active|yesno:"Active,Inactive" }}</td></tr>{% endfor %}
+ </table></div></div>
+</div>
+{% endblock %}

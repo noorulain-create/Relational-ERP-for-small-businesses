@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">{{ title }}</h3>
+<form method="post" class="card p-4" style="max-width:720px">{% csrf_token %}
+ {{ form.as_div }}
+ {% if lines %}
+  <h6 class="mt-4">Items</h6>
+  <small class="text-muted mb-2">Fill at least one row. Product on the left, quantity on the right.</small>
+  {{ lines.management_form }}
+  {% for f in lines %}{{ f.non_field_errors }}
+  <div class="row g-2 mb-2"><div class="col-8">{{ f.product }}{{ f.product.errors }}</div><div class="col-4">{{ f.quantity }}{{ f.quantity.errors }}</div></div>
+  {% endfor %}
+ {% endif %}
+ <div class="mt-4"><button class="btn btn-primary">Save</button>
+ <a class="btn btn-light" href="javascript:history.back()">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-3">
+ {% for title, value, icon, color in cards %}
+ <div class="col-sm-6 col-xl-3"><div class="card p-3 h-100">
+  <div class="icon text-bg-{{ color }} mb-3"><i class="bi bi-{{ icon }}"></i></div>
+  <small class="text-muted">{{ title }}</small><h3 class="m-0">{{ value }}</h3>
+ </div></div>
+ {% endfor %}
+</div>
+<div class="row g-3">
+ {% if show_sales %}<div class="col-lg-7"><div class="card p-4"><h6>Sales, last 7 days</h6><canvas id="sales"></canvas></div></div>{% endif %}
+ <div class="col-lg-5"><div class="card p-4"><h6>Stock by product</h6><canvas id="stock"></canvas></div></div>
+</div>
+{{ chart|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const d = JSON.parse(document.getElementById("chart-data").textContent);
+Chart.defaults.font.family = "Plus Jakarta Sans";
+function draw(id, type, labels, data, label){
+  const el = document.getElementById(id);
+  if (el) new Chart(el, {type, data:{labels, datasets:[{label, data, backgroundColor:"#a99cf0", borderColor:"#6c5ccf", borderRadius:8, tension:.4}]},
+    options:{plugins:{legend:{display:false}}, scales:{x:{grid:{display:false}}, y:{beginAtZero:true, border:{display:false}}}}});
+}
+draw("sales", "line", d.days, d.totals, "Sales (Rs)");
+draw("stock", "bar", d.names, d.qty, "Units");
+</script>
+{% endblock %}

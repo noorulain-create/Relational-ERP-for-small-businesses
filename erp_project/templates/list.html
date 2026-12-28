@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+ <h3 class="m-0">{{ title }}</h3>
+ {% if add %}<a class="btn btn-primary" href="{{ add }}"><i class="bi bi-plus-lg"></i> Add new</a>{% endif %}
+</div>
+{% if report %}
+<form class="card p-3 mb-3 d-flex flex-row flex-wrap align-items-center gap-2">
+ <a class="btn {% if report == 'sales' %}btn-primary{% else %}btn-light{% endif %}" href="/reports/sales/">Sales</a>
+ <a class="btn {% if report == 'stock' %}btn-primary{% else %}btn-light{% endif %}" href="/reports/stock/">Stock</a>
+ {% if report == "sales" %}
+  <input type="date" name="from" value="{{ request.GET.from }}">
+  <input type="date" name="to" value="{{ request.GET.to }}">
+  <button class="btn btn-outline-secondary">Filter</button>
+ {% endif %}
+ <button class="btn btn-outline-danger ms-auto" name="export" value="pdf"><i class="bi bi-file-pdf"></i> PDF</button>
+ <button class="btn btn-outline-success" name="export" value="xlsx"><i class="bi bi-file-excel"></i> Excel</button>
+</form>
+{% endif %}
+<div class="card p-2 table-responsive"><table class="table table-hover align-middle mb-0">
+ <tr>{% for h in headers %}<th>{% if h == "sku" %}SKU{% else %}{{ h|title|cut:"_" }}{% endif %}</th>{% endfor %}<th></th></tr>
+ {% for cells, links in rows %}
+ <tr>
+  {% for c in cells %}<td>{% if c == "RECEIVED" %}<span class="badge rounded-pill text-bg-success">Received</span>{% elif c == "ORDERED" %}<span class="badge rounded-pill text-bg-warning">Ordered</span>{% elif c == "CANCELLED" %}<span class="badge rounded-pill text-bg-secondary">Cancelled</span>{% else %}{{ c }}{% endif %}</td>{% endfor %}
+  <td><div class="d-flex justify-content-end gap-2">
+  {% for label, url, post in links %}
+   {% if post %}<form method="post" action="{{ url }}">{% csrf_token %}<button class="btn btn-sm btn-light">{{ label }}</button></form>
+   {% else %}<a class="btn btn-sm btn-outline-secondary" href="{{ url }}">{{ label }}</a>{% endif %}
+  {% endfor %}
+  </div></td>
+ </tr>
+ {% empty %}<tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-inbox fs-2 d-block"></i>No records yet</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
